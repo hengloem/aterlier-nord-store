@@ -1,0 +1,191 @@
+@if (product(); as p) {
+  <article class="top">
+    <div class="rail">
+      <p class="season" aria-hidden="true">
+        {{ season.name }} <b>{{ season.year }}</b>
+      </p>
+      <div class="thumbs" role="group" aria-label="Pictures">
+        @for (v of views(); track $index) {
+          <button
+            type="button"
+            [attr.aria-pressed]="$index === active()"
+            [attr.aria-label]="viewLabel[v.view]"
+            (click)="active.set($index)"
+          >
+            <an-look
+              [product]="p"
+              [colour]="colourId()"
+              [view]="v.view"
+              [index]="v.index"
+              sizes="4.5rem"
+            />
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="photo" [class.zoomed]="zoom()">
+      <div
+        class="canvas"
+        (click)="toggleZoom($event)"
+        (mousemove)="pan($event)"
+        (mouseleave)="zoom.set(null)"
+      >
+        <an-look
+          [product]="p"
+          [colour]="colourId()"
+          [view]="shown().view"
+          [index]="shown().index"
+          [priority]="true"
+          sizes="(width < 60rem) 100vw, 70vw"
+          [style.view-transition-name]="'product-picture'"
+          [style.transform-origin]="zoom() ? zoom()!.x + '% ' + zoom()!.y + '%' : null"
+        />
+      </div>
+      <p class="plate">
+        <span>{{ (place().index + 1).toString().padStart(2, '0') }}</span><span>{{
+          place().total
+        }}</span>
+      </p>
+      <button
+        type="button"
+        class="heart"
+        [attr.aria-pressed]="saved()"
+        aria-label="Save for later"
+        (click)="save()"
+      >
+        <an-icon name="heart" [filled]="saved()" />
+      </button>
+    </div>
+
+    <div class="info">
+      <a class="back label" routerLink="/shop"
+        ><an-icon name="back" [size]="16" /> Back to the shop</a
+      >
+      <h1>{{ p.headline }}</h1>
+      <p class="name soft">{{ p.name }}</p>
+      <div class="line">
+        <an-price class="price" [value]="p.price" [was]="p.was" />
+        <a
+          class="rating"
+          href="#reviews"
+          (click)="reviews.scrollIntoView({ behavior: 'smooth' }); $event.preventDefault()"
+          ><an-stars [value]="p.rating" /><span class="soft">{{ p.reviews }} reviews</span></a
+        >
+      </div>
+
+      <div class="choice">
+        <p>
+          Colour: <b>{{ tint()?.name }}</b>
+        </p>
+        <an-swatches [colours]="p.colours" [(value)]="colourId" />
+      </div>
+
+      <div class="choice">
+        <div class="line">
+          <p>{{ p.sizes.length > 1 ? 'Choose size' : 'Size' }}</p>
+          @if (p.framing !== 'object') {
+            <button type="button" class="link" (click)="guideOpen.set(true)">Size guide</button>
+          }
+        </div>
+        <an-sizes [sizes]="p.sizes" [soldOut]="p.soldOut" [(value)]="size" />
+        <p class="need" role="alert">{{ needSize() ? 'Choose a size first' : '' }}</p>
+      </div>
+
+      <div class="buy">
+        <an-quantity [value]="qty()" (changed)="qty.set($event)" />
+        <button type="button" class="btn" (click)="add()">Add to cart</button>
+        <button type="button" class="btn ghost" (click)="toLook()">Shop the look</button>
+      </div>
+
+      <div class="facts">
+        <details open name="facts">
+          <summary>Description</summary>
+          <p>{{ p.description }}</p>
+          <ul>
+            @for (d of p.details; track d) {
+              <li>{{ d }}</li>
+            }
+          </ul>
+        </details>
+        @if (p.fit) {
+          <details name="facts">
+            <summary>Fit</summary>
+            <p>{{ p.fit }}</p>
+          </details>
+        }
+        <details name="facts">
+          <summary>Material and care</summary>
+          <p>{{ p.material }}</p>
+          <p>{{ p.care }}</p>
+        </details>
+        <details name="facts">
+          <summary>Delivery and returns</summary>
+          <p>
+            Standard delivery is free from {{ freeFrom() }}. You have 30 days to send something
+            back.
+          </p>
+          <p><a class="link" routerLink="/delivery-returns">Read more</a></p>
+        </details>
+      </div>
+
+      <nav class="turn" aria-label="Other products">
+        <a
+          [routerLink]="['/product', place().previous.slug]"
+          [attr.aria-label]="'Previous: ' + place().previous.name"
+          ><i class="arrow left"></i
+        ></a>
+        <a
+          [routerLink]="['/product', place().next.slug]"
+          [attr.aria-label]="'Next: ' + place().next.name"
+          ><span>{{ place().next.name }}</span
+          ><i class="arrow"></i
+        ></a>
+      </nav>
+    </div>
+  </article>
+
+  <section class="look wrap section" id="the-look" aria-labelledby="look-title">
+    <div class="intro" anReveal>
+      <h2 id="look-title" class="title-m">Shop the look</h2>
+      <p class="soft">Three pieces we wear with the {{ p.name.toLowerCase() }}.</p>
+    </div>
+    <div class="product-grid">
+      @for (x of pairs(); track x.slug; let i = $index) {
+        <an-product-card [product]="x" [anReveal]="i" />
+      }
+    </div>
+  </section>
+
+  <section #reviews id="reviews" class="wrap" aria-label="Reviews">
+    <an-reviews [product]="p" />
+  </section>
+
+  @defer (on viewport; prefetch on idle) {
+    <section class="wrap section" aria-labelledby="related-title">
+      <div class="section-head">
+        <h2 id="related-title" class="title-m">You may also like</h2>
+        <a class="link" [routerLink]="['/shop', p.category]">See all</a>
+      </div>
+      <div class="product-grid">
+        @for (x of related(); track x.slug) {
+          <an-product-card [product]="x" />
+        }
+      </div>
+    </section>
+  } @placeholder {
+    <div class="later"></div>
+  }
+
+  <an-panel label="Size guide" side="center" [open]="guideOpen()" (closed)="guideOpen.set(false)">
+    <div class="guide">
+      <p class="soft">
+        Body measurements in centimetres. Between two sizes, take the smaller one for a close fit
+        and the larger one for layering.
+      </p>
+      <an-size-table />
+    </div>
+  </an-panel>
+} @else {
+  <an-not-found />
+}

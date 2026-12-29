@@ -1,0 +1,198 @@
+@if (cart.count() || placing()) {
+  <div class="layout wrap">
+    <div class="main">
+      <a class="back label" routerLink="/cart"><an-icon name="back" [size]="16" /> Back to cart</a>
+      <h1 class="title-m">Check out</h1>
+
+      <ol class="steps">
+        @for (s of steps; track s; let i = $index) {
+          <li [class.done]="step() > i + 1" [attr.aria-current]="step() === i + 1 ? 'step' : null">
+            <h2>
+              <span class="num">
+                @if (step() > i + 1) {
+                  <an-icon name="check" [size]="16" />
+                } @else {
+                  {{ i + 1 }}
+                }</span
+              >{{ s }}
+            </h2>
+            @if (step() > i + 1) {
+              <p class="soft">
+                {{
+                  i === 0
+                    ? address().email + ' – ' + summary()
+                    : method().label + ', ' + method().note.toLowerCase()
+                }}
+              </p>
+              <button type="button" class="link" (click)="go(i === 0 ? 1 : 2)">
+                Change<span class="visually-hidden"> {{ s.toLowerCase() }}</span>
+              </button>
+            }
+
+            @if (step() === i + 1) {
+              @switch (i) {
+                @case (0) {
+                  <form class="form-grid" [formRoot]="addressForm">
+                    <label class="field"
+                      ><span>Email</span
+                      ><input
+                        class="input"
+                        type="email"
+                        autocomplete="email"
+                        [formField]="addressForm.email" /><an-error [of]="addressForm.email"
+                    /></label>
+                    <label class="field half"
+                      ><span>First name</span
+                      ><input
+                        class="input"
+                        autocomplete="given-name"
+                        [formField]="addressForm.firstName" /><an-error
+                        [of]="addressForm.firstName"
+                    /></label>
+                    <label class="field half"
+                      ><span>Last name</span
+                      ><input
+                        class="input"
+                        autocomplete="family-name"
+                        [formField]="addressForm.lastName" /><an-error [of]="addressForm.lastName"
+                    /></label>
+                    <label class="field two-thirds"
+                      ><span>Street and number</span
+                      ><input
+                        class="input"
+                        autocomplete="address-line1"
+                        [formField]="addressForm.street" /><an-error [of]="addressForm.street"
+                    /></label>
+                    <label class="field third"
+                      ><span>Flat, floor (optional)</span
+                      ><input
+                        class="input"
+                        autocomplete="address-line2"
+                        [formField]="addressForm.extra"
+                    /></label>
+                    <label class="field third"
+                      ><span>Postcode</span
+                      ><input
+                        class="input"
+                        autocomplete="postal-code"
+                        [formField]="addressForm.postcode" /><an-error [of]="addressForm.postcode"
+                    /></label>
+                    <label class="field third"
+                      ><span>Town or city</span
+                      ><input
+                        class="input"
+                        autocomplete="address-level2"
+                        [formField]="addressForm.city" /><an-error [of]="addressForm.city"
+                    /></label>
+                    <label class="field third">
+                      <span>Country</span>
+                      <select
+                        class="input"
+                        autocomplete="country-name"
+                        [formField]="addressForm.country"
+                      >
+                        @for (c of countries; track c) {
+                          <option [value]="c">{{ c }}</option>
+                        }
+                      </select>
+                    </label>
+                    <div><button type="submit" class="btn">Continue to delivery</button></div>
+                  </form>
+                }
+                @case (1) {
+                  <fieldset class="options">
+                    <legend class="visually-hidden">Delivery method</legend>
+                    @for (m of methods; track m.id) {
+                      <label class="check">
+                        <input
+                          type="radio"
+                          name="delivery"
+                          [value]="m.id"
+                          [checked]="cart.delivery() === m.id"
+                          (change)="cart.delivery.set(m.id)"
+                        />
+                        <span
+                          ><b>{{ m.label }}</b
+                          ><span class="soft">{{ m.note }}</span></span
+                        >
+                        <span>
+                          @if (m.price && !(m.id === 'standard' && cart.missingForFree() === 0)) {
+                            <an-price [value]="m.price" />
+                          } @else {
+                            Free
+                          }
+                        </span>
+                      </label>
+                    }
+                    <button type="button" class="btn" (click)="go(3)">Continue to payment</button>
+                  </fieldset>
+                }
+                @case (2) {
+                  <form [formRoot]="paymentForm">
+                    <fieldset class="options">
+                      <legend class="visually-hidden">Payment method</legend>
+                      <label class="check">
+                        <input type="radio" value="provider" [formField]="paymentForm.method" />
+                        <span
+                          ><b>Card or wallet</b
+                          ><span class="soft"
+                            >You finish the payment on the secure page of your payment
+                            provider</span
+                          ></span
+                        >
+                      </label>
+                      <label class="check">
+                        <input type="radio" value="transfer" [formField]="paymentForm.method" />
+                        <span
+                          ><b>Bank transfer</b
+                          ><span class="soft"
+                            >We send the details by email and hold the order for five days</span
+                          ></span
+                        >
+                      </label>
+                    </fieldset>
+                    <p class="note">
+                      This is a demo shop. No payment is taken and nothing is sent.
+                    </p>
+                    <label class="check"
+                      ><input type="checkbox" [formField]="paymentForm.terms" /><span
+                        >I accept the
+                        <a class="link" routerLink="/terms" target="_blank">terms of sale</a></span
+                      ></label
+                    >
+                    <an-error [of]="paymentForm.terms" />
+                    <button type="submit" class="btn" [disabled]="placing()">Place order</button>
+                  </form>
+                }
+              }
+            }
+          </li>
+        }
+      </ol>
+    </div>
+
+    <aside aria-label="Order summary">
+      <ul>
+        @for (l of cart.items(); track l.key) {
+          <li>
+            <an-look [product]="l.product" [colour]="l.colour" sizes="5rem" />
+            <p>
+              <b>{{ l.product.name }}</b><span class="soft"
+                >{{ l.tint.name }},
+                {{ l.size === 'One size' ? 'one size' : 'size ' + l.size }}</span
+              ><span class="soft">Quantity {{ l.qty }}</span>
+            </p>
+            <an-price [value]="l.total" />
+          </li>
+        }
+      </ul>
+      <an-totals />
+    </aside>
+  </div>
+} @else {
+  <div class="page-head">
+    <h1 class="title-l">Nothing to check out</h1>
+    <p>Your cart is empty. Add something first and come back.</p>
+    <a class="btn" routerLink="/shop">Go to the shop</a>
+  </div>
+}

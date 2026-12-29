@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atelier Nord documentation</title>
+    <link rel="stylesheet" href="assets/docs.css" />
+  </head>
+  <body>
+    <nav aria-label="Contents">
+      <a class="logo" href="#top">Atelier Nord</a>
+      <p>Version 1.0.0</p>
+      <ol>
+        <li><a href="#start">Start the shop</a></li>
+        <li><a href="#map">Where things are</a></li>
+        <li><a href="#brand">Name, menu, prices</a></li>
+        <li><a href="#look">Colours and type</a></li>
+        <li><a href="#home">Homepages</a></li>
+        <li><a href="#products">Products</a></li>
+        <li><a href="#pictures">Pictures</a></li>
+        <li><a href="#content">Text, journal, stores</a></li>
+        <li><a href="#pages">Add a page</a></li>
+        <li><a href="#backend">Connect a backend</a></li>
+        <li><a href="#search">Search engines</a></li>
+        <li><a href="#publish">Publish</a></li>
+        <li><a href="#tests">Tests</a></li>
+        <li><a href="#trouble">When something fails</a></li>
+        <li><a href="#credits">Credits</a></li>
+        <li><a href="#changes">Changes</a></li>
+      </ol>
+    </nav>
+
+    <main id="top">
+      <header>
+        <h1>Atelier Nord</h1>
+        <p class="lead">A fashion storefront for Angular 22. It covers everything a shopper sees, from the lookbook to the order confirmation. You connect it to the shop system of your choice.</p>
+        <img src="assets/home.jpg" alt="The lookbook homepage: three illustrated figures step out of botanical picture frames" width="1440" height="900" />
+      </header>
+
+      <section>
+        <h2>What it does and does not do</h2>
+        <p>Atelier Nord is the front of a shop. Cart, saved items, filters, search, promo codes and checkout steps all work, and they keep their state in the visitor's browser.</p>
+        <p>There is no server, database or payment processing inside. Orders placed in the demo stay in the browser that placed them. Sign in, contact, newsletter and review forms check what is typed but send nothing until you <a href="#backend">connect them</a>.</p>
+      </section>
+
+      <section id="start">
+        <h2>Start the shop</h2>
+        <p>You need Node.js 22 (22.22.3 or later), 24 (24.15 or later) or 26 and npm, which comes with it. Open a terminal in the <code>Template</code> folder:</p>
+        <pre><code>npm install
+npm start</code></pre>
+        <p>Open <code>http://localhost:4200</code>. The page reloads whenever you save a file.</p>
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>npm start</code></td><td>Runs the shop on your computer while you work on it</td></tr>
+            <tr><td><code>npm run build</code></td><td>Writes the finished site to <code>dist/atelier-nord/browser</code>, with a sitemap</td></tr>
+            <tr><td><code>npm test</code></td><td>Runs the tests and watches for changes</td></tr>
+            <tr><td><code>npm run format</code></td><td>Formats the source with Prettier</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="map">
+        <h2>Where things are</h2>
+        <pre><code>src/
+  app/
+    app.ts               header, page, footer and side panels
+    app.routes.ts        every address of the shop
+    core/
+      theme.config.ts    name, menu, currencies, delivery, promo codes
+      models.ts          what a product, article or order looks like
+      data/              demo products, journal, texts, reviews
+      catalog.ts         finding, filtering and sorting products
+      cart.ts            cart, totals, orders
+      ui.ts              panels, saved items, light and dark
+    layout/              header, footer, menu, cart and search panels
+    shared/              product card, picture, buttons, form parts
+    pages/               one folder or file per page
+  styles/
+    _tokens.scss         colours, type sizes, spacing
+    _ui.scss             buttons, fields, headings, grids
+public/images/           all pictures</code></pre>
+        <p>Open <code>/elements</code> in the running shop to see every building block on one page. Its source, <code>pages/elements.ts</code>, is there to copy from.</p>
+      </section>
+
+      <section id="brand">
+        <h2>Name, menu, prices</h2>
+        <p>One file holds what almost every shop changes first: <code>src/app/core/theme.config.ts</code>.</p>
+        <table>
+          <thead><tr><th>Entry</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>brand</code>, <code>tagline</code></td><td>Shop name and the default description for search engines</td></tr>
+            <tr><td><code>siteUrl</code></td><td>Your public address. Set it before you publish: canonical links, sharing pictures and the sitemap use it</td></tr>
+            <tr><td><code>season</code></td><td>The line above the lookbook</td></tr>
+            <tr><td><code>contact</code></td><td>Email, telephone and postal address</td></tr>
+            <tr><td><code>currencies</code></td><td>The first is your base currency. <code>rate</code> multiplies base prices for display</td></tr>
+            <tr><td><code>shipping</code></td><td>Delivery methods, their prices, the amount for free delivery and the countries offered in the checkout, which are placeholders. Keep the ids <code>standard</code> and <code>pickup</code>, which have rules attached</td></tr>
+            <tr><td><code>promoCodes</code></td><td><code>NORD10: 0.1</code> takes 10% off. Anyone can read these in the browser, so check codes again on your server</td></tr>
+            <tr><td><code>nav</code></td><td>Links in the header, the menu panel and the footer</td></tr>
+            <tr><td><code>social</code></td><td>Links to your profiles</td></tr>
+          </tbody>
+        </table>
+        <p>The shop name also appears in <code>public/manifest.webmanifest</code>. Replace the small picture in the browser tab at <code>public/favicon.svg</code>.</p>
+      </section>
+
+      <section id="look">
+        <h2>Colours and type</h2>
+        <p>Colours are named after their job in <code>src/styles/_tokens.scss</code>. Each has a light and a dark value:</p>
+        <pre><code>--paper: light-dark(#f1f1f0, #1a1a19);  /* page background */
+--ink:   light-dark(#1b1b1b, #efefed);  /* text and solid buttons */
+--rust:  light-dark(#9c3d22, #e79470);  /* sale prices and errors */</code></pre>
+        <p>Visitors get the scheme their device asks for and can change it in the menu. To offer light only, give both values the same colour and remove the Display buttons from <code>layout/menu-panel.ts</code>.</p>
+        <p>The typeface is Lato, served from your own domain. For another one, put its files in <code>src/fonts</code>, describe them in <code>src/styles/_fonts.scss</code> and change <code>--sans</code>.</p>
+      </section>
+
+      <section id="home">
+        <h2>Homepages</h2>
+        <table>
+          <thead><tr><th>Address</th><th>Component</th><th>Character</th></tr></thead>
+          <tbody>
+            <tr><td><code>/</code></td><td><code>Lookbook</code></td><td>One screen, a row of figures to drag</td></tr>
+            <tr><td><code>/home/editorial</code></td><td><code>Editorial</code></td><td>A longer page with new products, fabrics and collections</td></tr>
+            <tr><td><code>/home/split</code></td><td><code>Split</code></td><td>One product per screen</td></tr>
+          </tbody>
+        </table>
+        <p>To start with the editorial page, change the first route in <code>app.routes.ts</code>. That page scrolls and has a footer, so its <code>data</code> entry goes:</p>
+        <pre><code>{
+  path: '',
+  pathMatch: 'full',
+  title: THEME.brand,
+  loadComponent: () =&gt; import('./pages/home/editorial').then((m) =&gt; m.Editorial),
+},</code></pre>
+        <p>Which products appear in the lookbook is the list <code>LOOKBOOK</code> at the end of <code>core/data/products.ts</code>.</p>
+      </section>
+
+      <section id="products">
+        <h2>Products</h2>
+        <p>Demo products are in <code>core/data/products.ts</code>. This is a complete entry:</p>
+        <pre><code>{
+  slug: 'travel-coat',            // address and picture names
+  name: 'Travel coat',
+  headline: 'Light coat with a storm collar',
+  price: 149,
+  was: 189,                       // optional, puts it on sale
+  category: 'outerwear',
+  collection: 'first-frost',
+  colours: [{ id: 'moss', name: 'Moss', hex: '#5f6a4c' }],
+  sizes: ['S', 'M', 'L'],
+  soldOut: ['S'],                 // optional
+  description: 'A light coat for days that cannot decide.',
+  details: ['Storm collar', 'Two inside pockets'],
+  material: '100% cotton',
+  care: 'Machine wash at 30 degrees.',
+  framing: 'upper',               // upper, lower or object
+  added: '2026-10-01',
+  isNew: true,                    // optional
+  rating: 4.6,
+  reviews: 12,
+  pairs: ['ribbed-beanie'],       // Shop the look
+  photos: ['images/photos/travel-coat-1.webp'],
+}</code></pre>
+        <ul>
+          <li>A new colour id also needs a place in <code>COLOUR_FAMILIES</code> in <code>core/catalog.ts</code>, or the colour filter will not find it. A test reminds you.</li>
+          <li>A new category needs its id in <code>CategoryId</code> in <code>core/models.ts</code>, an entry in <code>CATEGORIES</code>, and a link in the menu.</li>
+          <li>Collections are the list <code>COLLECTIONS</code>. <code>lead</code> is the product shown large, <code>cover</code> is a picture in <code>images/editorial</code>.</li>
+        </ul>
+      </section>
+
+      <section id="pictures">
+        <h2>Pictures</h2>
+        <h3>With ordinary photographs</h3>
+        <p>Fill <code>photos</code> with one or more paths. The first shows on cards, all of them in the gallery. Upright pictures in 4:5, about 1000 by 1250 pixels, fit best. Nothing else is needed.</p>
+        <h3>With figures that step out of the frame</h3>
+        <p>Leave <code>photos</code> out and supply layers instead. The cut-out needs a transparent background, so export WebP or PNG with alpha.</p>
+        <table>
+          <thead><tr><th>File in <code>public/images</code></th><th>Pixels</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr><td><code>looks/{slug}-{colour}.webp</code></td><td>800 × 1400</td><td>Person from the front, centred, head near the top edge</td></tr>
+            <tr><td><code>looks/{slug}-{colour}-back.webp</code></td><td>800 × 1400</td><td>The same from behind</td></tr>
+            <tr><td><code>looks/{slug}-{colour}-sm.webp</code></td><td>440 wide</td><td>Small copy of each file above, <code>-back-sm</code> for the back</td></tr>
+            <tr><td><code>backdrops/{slug}.webp</code> and <code>-sm</code></td><td>1000 and 500 wide</td><td>The picture inside the frame</td></tr>
+            <tr><td><code>fabrics/{slug}-{colour}.webp</code></td><td>700 × 700</td><td>Close-up of the cloth</td></tr>
+          </tbody>
+        </table>
+        <p>Things without a person, such as bags, use <code>framing: 'object'</code>, a cut-out of 800 × 1000 and no back view. If your files live elsewhere or follow other names, change the three functions in <code>pictures</code> in <code>core/catalog.ts</code>.</p>
+        <p>The picture used when someone shares a page is <code>public/images/share.jpg</code>, 1200 × 630.</p>
+      </section>
+
+      <section id="content">
+        <h2>Text, journal, stores</h2>
+        <ul>
+          <li><code>core/data/content.ts</code> holds the questions, delivery information, privacy, terms, size table and stores. The legal texts are placeholders. Replace them with your own before you sell anything.</li>
+          <li><code>core/data/journal.ts</code> holds the articles. Each is a list of blocks: paragraph, heading, list, image or product.</li>
+          <li><code>core/data/reviews.ts</code> makes sample reviews, signed “Sample customer”. Replace it with real ones.</li>
+        </ul>
+        <p>Short labels such as “Add to cart” are in the templates. The theme is in English and reads from left to right. Translations are not set up.</p>
+      </section>
+
+      <section id="pages">
+        <h2>Add a page</h2>
+        <p>Create <code>src/app/pages/repairs.ts</code>:</p>
+        <pre><code>import { Component } from '@angular/core';
+
+@Component({
+  selector: 'an-repairs',
+  template: `
+    &lt;header class="page-head"&gt;
+      &lt;h1 class="title-l"&gt;Repairs&lt;/h1&gt;
+      &lt;p&gt;Send it back. We will mend it.&lt;/p&gt;
+    &lt;/header&gt;
+  `,
+})
+export class Repairs {}</code></pre>
+        <p>Then add a route above the last two in <code>app.routes.ts</code>:</p>
+        <pre><code>{
+  path: 'repairs',
+  title: 'Repairs',
+  data: { description: 'How we mend what we made.' },
+  loadComponent: () =&gt; import('./pages/repairs').then((m) =&gt; m.Repairs),
+},</code></pre>
+        <p><code>data.chrome</code> decides what surrounds a page: leave it out for header and footer, <code>'stage'</code> for the header only, <code>'none'</code> for neither.</p>
+      </section>
+
+      <section id="backend">
+        <h2>Connect a backend</h2>
+        <h3>Products</h3>
+        <p>Every page reads from the signal <code>products</code> in the <code>Catalog</code> service. Fill it once at the start, in <code>app.config.ts</code>:</p>
+        <pre><code>import { inject, provideAppInitializer } from '@angular/core';
+import { Catalog } from './core/catalog';
+
+// inside providers: [ … ]
+provideAppInitializer(async () =&gt; {
+  const catalog = inject(Catalog);
+  const answer = await fetch('https://api.your-shop.com/products');
+  catalog.products.set(await answer.json());
+}),</code></pre>
+        <p>The data must have the shape of <code>Product</code> in <code>core/models.ts</code>. If yours differs, convert it here.</p>
+        <p>The same code runs while the site is built, so the finished pages contain the products of that moment. Build again when your range changes. Which product pages are built is decided in <code>app.routes.server.ts</code>. Let <code>getPrerenderParams</code> there ask your API too.</p>
+        <h3>Orders and payment</h3>
+        <p><code>placeOrder()</code> in <code>core/cart.ts</code> turns the cart into an order. Replace its body with a request to your server and return the same shape. Your server must work out prices, discounts and stock itself, because anything sent by a browser can be altered.</p>
+        <p>Start the payment in <code>place()</code> in <code>pages/checkout/checkout.ts</code>. Redirect to your payment provider or show its hosted fields, so card numbers never touch your site.</p>
+        <h3>Forms</h3>
+        <p>Every form has an <code>action</code> that runs once the input is valid. Return an error to show it, or nothing when all is well:</p>
+        <pre><code>submission: {
+  onInvalid: focusFirstError,
+  action: async () =&gt; {
+    const answer = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(this.model()),
+    });
+    if (!answer.ok) return { kind: 'server', message: 'That did not work. Please try again.' };
+    this.sent.set(true);
+    return undefined;
+  },
+},</code></pre>
+        <table>
+          <thead><tr><th>Form</th><th>File</th></tr></thead>
+          <tbody>
+            <tr><td>Contact</td><td><code>pages/help.ts</code></td></tr>
+            <tr><td>Newsletter</td><td><code>shared/newsletter.ts</code></td></tr>
+            <tr><td>Sign in and new account</td><td><code>pages/account/sign-in.ts</code></td></tr>
+            <tr><td>Account details</td><td><code>pages/account/account.ts</code></td></tr>
+            <tr><td>Review</td><td><code>pages/product/reviews.ts</code></td></tr>
+            <tr><td>Checkout</td><td><code>pages/checkout/checkout.ts</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="search">
+        <h2>Search engines</h2>
+        <p>The build writes every page as finished HTML, with title, description, canonical link and sharing picture. Products and articles also carry structured data. <code>sitemap.xml</code> is written at the end of <code>npm run build</code>. Add its full address to <code>public/robots.txt</code> once you know your domain:</p>
+        <pre><code>Sitemap: https://www.your-shop.com/sitemap.xml</code></pre>
+      </section>
+
+      <section id="publish">
+        <h2>Publish</h2>
+        <p>Run <code>npm run build</code> and upload the contents of <code>dist/atelier-nord/browser</code> to any web host. No Node.js is needed there.</p>
+        <p>Two rules make it complete. Unknown addresses should show <code>404/index.html</code>, and addresses under <code>/order/</code> should show <code>index.csr.html</code>, because orders are known only to the visitor's browser.</p>
+        <h3>Nginx</h3>
+        <pre><code>location / {
+  try_files $uri $uri/index.html =404;
+}
+location /order/ {
+  try_files $uri /index.csr.html;
+}
+error_page 404 /404/index.html;</code></pre>
+        <h3>Apache, in .htaccess</h3>
+        <pre><code>ErrorDocument 404 /404/index.html
+RewriteEngine On
+RewriteRule ^order/ /index.csr.html [L]</code></pre>
+        <h3>Netlify, in public/_redirects</h3>
+        <pre><code>/order/*  /index.csr.html   200
+/*        /404/index.html   404</code></pre>
+        <h3>In a sub-folder</h3>
+        <pre><code>npx ng build --base-href /shop/ &amp;&amp; node scripts/sitemap.mjs</code></pre>
+        <p>Include the folder in <code>siteUrl</code> as well, and in the rules above.</p>
+      </section>
+
+      <section id="tests">
+        <h2>Tests</h2>
+        <p><code>npm test</code> covers the cart, the filters, storage in the browser, the demo data and the opening of every page. After you change products, the data tests tell you about missing colour families, unknown categories and links to products that do not exist.</p>
+        <p>Some tests name demo products, such as <code>wool-blend-coat</code>. Change those names in the <code>.spec.ts</code> files when you remove the demo range.</p>
+      </section>
+
+      <section id="trouble">
+        <h2>When something fails</h2>
+        <dl>
+          <dt>The build says a fetch failed</dt>
+          <dd>Products are loaded during the build too. Your API must be reachable from the computer that builds.</dd>
+          <dt>A picture is missing</dt>
+          <dd>The file name must be the product's <code>slug</code>, a hyphen and the colour's <code>id</code>, in lower case. Check that the <code>-sm</code> copy exists.</dd>
+          <dt>A page works by link but not after reloading</dt>
+          <dd>The page was not part of the build. Add it to <code>getPrerenderParams</code>, or see the rules under <a href="#publish">Publish</a>.</dd>
+          <dt>My changes to the demo cart come back</dt>
+          <dd>Cart, saved items and settings live in the browser under keys that begin with <code>atelier-nord.</code> Clear the site data to start again.</dd>
+        </dl>
+      </section>
+
+      <section id="credits">
+        <h2>Credits</h2>
+        <table>
+          <thead><tr><th>Part</th><th>Licence</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://angular.dev">Angular</a></td><td>MIT</td></tr>
+            <tr><td><a href="https://rxjs.dev">RxJS</a></td><td>Apache 2.0</td></tr>
+            <tr><td><a href="https://github.com/microsoft/tslib">tslib</a></td><td>0BSD</td></tr>
+            <tr><td><a href="https://www.latofonts.com">Lato</a> by Łukasz Dziedzic</td><td>SIL Open Font License 1.1, text in <code>src/fonts/OFL.txt</code></td></tr>
+            <tr><td>Development tools: <a href="https://www.typescriptlang.org">TypeScript</a>, <a href="https://vitest.dev">Vitest</a>, <a href="https://github.com/jsdom/jsdom">jsdom</a>, <a href="https://prettier.io">Prettier</a></td><td>Apache 2.0 (TypeScript), MIT (the others)</td></tr>
+          </tbody>
+        </table>
+        <p>All figures, products, plants, fabrics, icons and scenes were made for this theme. No stock photographs are included.</p>
+      </section>
+
+      <section id="changes">
+        <h2>Changes</h2>
+        <h3>1.0.0</h3>
+        <p>First release.</p>
+      </section>
+    </main>
+  </body>
+</html>

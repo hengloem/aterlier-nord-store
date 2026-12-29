@@ -1,0 +1,113 @@
+<header class="page-head">
+  <an-crumbs [trail]="trail()" />
+  <h1 class="title-l">{{ heading() }}</h1>
+  @if (intro()) {
+    <p>{{ intro() }}</p>
+  }
+</header>
+
+<nav class="cats wrap" aria-label="Categories">
+  <a routerLink="/shop" [attr.aria-current]="current() ? null : 'page'">All</a>
+  @for (c of categories; track c.id) {
+    <a
+      [routerLink]="['/shop', c.id]"
+      [attr.aria-current]="current()?.id === c.id ? 'page' : null"
+      >{{ c.name }}</a
+    >
+  }
+</nav>
+
+<div class="layout wrap">
+  <aside aria-label="Filters">
+    <an-shop-filters [filters]="filters()" (changed)="patch($event)" />
+  </aside>
+
+  <section aria-label="Products">
+    <div class="toolbar">
+      <p role="status">{{ results().length }} {{ results().length === 1 ? 'piece' : 'pieces' }}</p>
+      <button type="button" class="label open-filters" (click)="filtersOpen.set(true)">
+        <an-icon name="filter" [size]="18" /> Filter{{
+          active().length ? ' (' + active().length + ')' : ''
+        }}
+      </button>
+      <fieldset class="density">
+        <legend class="visually-hidden">Picture size</legend>
+        <button
+          type="button"
+          class="label"
+          [attr.aria-pressed]="columns() === 'roomy'"
+          (click)="columns.set('roomy')"
+        >
+          Large
+        </button>
+        <button
+          type="button"
+          class="label"
+          [attr.aria-pressed]="columns() === 'dense'"
+          (click)="columns.set('dense')"
+        >
+          Small
+        </button>
+      </fieldset>
+      <label class="sort">
+        <span class="visually-hidden">Sort by</span>
+        <select
+          class="input"
+          [value]="filters().sort"
+          (change)="patch({ sort: $any($event.target).value })"
+        >
+          @for (s of sorts; track s.id) {
+            <option [value]="s.id" [selected]="s.id === filters().sort">{{ s.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (active().length) {
+      <ul class="active">
+        @for (a of active(); track a.label) {
+          <li>
+            <button type="button" (click)="patch(a.params)">
+              {{ a.label }}<an-icon name="close" [size]="14" /><span class="visually-hidden"
+                >, remove filter</span
+              >
+            </button>
+          </li>
+        }
+        <li><button type="button" class="link" (click)="reset()">Clear all</button></li>
+      </ul>
+    }
+
+    @if (shown().length) {
+      <h2 class="visually-hidden">Products</h2>
+      <div class="product-grid" [style.--col]="columns() === 'roomy' ? '17rem' : '11.5rem'">
+        @for (p of shown(); track p.slug; let i = $index) {
+          <an-product-card [product]="p" [priority]="i < 4" [morph]="true" />
+        }
+      </div>
+      @if (results().length > limit()) {
+        <div class="more">
+          <p class="soft">{{ shown().length }} of {{ results().length }}</p>
+          <button type="button" class="btn ghost" (click)="limit.set(limit() + 12)">
+            Show more
+          </button>
+        </div>
+      }
+    } @else {
+      <div class="none">
+        <p class="title-s">Nothing fits all of these filters</p>
+        <p class="soft">Take one away, or start again with the whole collection.</p>
+        <button type="button" class="btn" (click)="reset()">Clear filters</button>
+      </div>
+    }
+  </section>
+</div>
+
+<an-panel label="Filter" [open]="filtersOpen()" (closed)="filtersOpen.set(false)">
+  <div class="drawer">
+    <an-shop-filters [filters]="filters()" (changed)="patch($event)" />
+    <button type="button" class="btn wide" (click)="filtersOpen.set(false)">
+      Show {{ results().length }} {{ results().length === 1 ? 'piece' : 'pieces' }}
+    </button>
+  </div>
+</an-panel>

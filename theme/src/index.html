@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Atelier Nord</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f1f0" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a19" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      // Applies a saved light or dark choice before the first paint.
+      try {
+        var s = JSON.parse(localStorage.getItem('atelier-nord.scheme'));
+        if (s === 'light' || s === 'dark') document.documentElement.setAttribute('data-scheme', s);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <an-root></an-root>
+  </body>
+</html>

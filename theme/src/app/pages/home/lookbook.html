@@ -1,0 +1,63 @@
+<section class="stage" aria-labelledby="stage-title">
+  <p class="season">
+    <span>{{ season.name }}</span>
+    <strong>{{ season.year }}</strong>
+  </p>
+
+  <div class="intro">
+    <h1 id="stage-title">New Season<br />New Looks</h1>
+    <p>
+      Layered knits, brushed wool and botanical prints. Drag the cards or use the arrows to browse
+      the collection.
+    </p>
+    <a class="btn ghost" routerLink="/shop">Shop the collection</a>
+  </div>
+
+  <ul #track class="track" tabindex="-1">
+    @for (p of looks; track p.slug; let i = $index) {
+      <li [style.--i]="i">
+        <a
+          [routerLink]="['/product', p.slug]"
+          draggable="false"
+          (click)="open($event, p.slug)"
+          (dragstart)="$event.preventDefault()"
+        >
+          <an-look
+            [product]="p"
+            [pop]="true"
+            [priority]="i < 3"
+            sizes="(width < 48rem) 80vw, 32rem"
+            [style.view-transition-name]="ui.travelling() === p.slug ? 'product-picture' : null"
+          />
+          <span class="name">
+            <b class="label">{{ p.name }}</b>
+            <an-price [value]="p.price" [was]="p.was" />
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+
+  <div class="foot">
+    <button type="button" class="label share" (click)="share()">
+      <an-icon name="share" [size]="18" /> Share page
+    </button>
+    <div class="bar" aria-hidden="true"><i [style.width.%]="progress()"></i></div>
+    <div class="arrows">
+      <button
+        type="button"
+        class="prev"
+        aria-label="Previous looks"
+        [disabled]="atStart()"
+        (click)="step(-1)"
+      ></button>
+      <button
+        type="button"
+        class="next"
+        aria-label="Next looks"
+        [disabled]="atEnd()"
+        (click)="step(1)"
+      ></button>
+    </div>
+  </div>
+</section>

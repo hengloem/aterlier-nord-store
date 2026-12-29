@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  margin-top: var(--section);
+  padding: clamp(3rem, 6vw, 5.5rem) var(--gutter) 1.5rem;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+a {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1.8fr) repeat(3, 1fr);
+  gap: 3rem 2rem;
+}
+
+.news {
+  max-width: 27rem;
+
+  p {
+    margin-block: 0.75rem 1.5rem;
+  }
+}
+
+nav {
+  h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.35rem;
+  }
+}
+
+// The brand name runs the full width, half sunk into the last line.
+.mark {
+  margin: clamp(3rem, 7vw, 6rem) 0 1.5rem;
+  font-size: 11.6vw;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 0.8;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--well);
+
+  // pure decoration, so it is not text in the page
+  &::before {
+    content: attr(data-brand);
+  }
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  font-size: var(--small);
+
+  ul {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  > :nth-child(2) {
+    margin-inline-end: auto;
+  }
+
+  select {
+    min-height: 2.75rem;
+    border: 0;
+    background: var(--paper);
+    cursor: pointer;
+  }
+}
+
+@media (width < 60rem) {
+  .top {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .news {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width < 36rem) {
+  .top {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,94 @@
+// --h and --t place the cut-out: its height and top edge as a share of the frame.
+:host {
+  --h: 150%;
+  --t: 5%;
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--well);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .backdrop {
+    translate: calc(var(--shift, 0) * 1.5rem) 0;
+    scale: 1.14;
+  }
+}
+
+.figure {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  img {
+    position: absolute;
+    top: var(--t);
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: var(--h);
+    translate: calc(-50% + var(--shift, 0) * -2.5rem) 0;
+  }
+}
+
+:host([data-framing='lower']) {
+  --h: 124%;
+  --t: 3%;
+}
+
+:host([data-framing='object']) {
+  --h: 88%;
+  --t: 7%;
+}
+
+:host([data-view='detail']) {
+  --h: 300%;
+  --t: -50%;
+}
+
+:host([data-view='detail'][data-framing='lower']) {
+  --h: 260%;
+  --t: -84%;
+}
+
+:host([data-view='detail'][data-framing='object']) {
+  --h: 190%;
+  --t: -60%;
+}
+
+:host(.pop) {
+  --h: 212%;
+  --t: -46%;
+  aspect-ratio: 1 / 1.06;
+
+  .frame {
+    box-shadow: 0 1.1rem 2rem -0.4rem var(--shadow);
+  }
+
+  // open at the top, closed at the bottom
+  .figure {
+    overflow: visible;
+    clip-path: inset(-80% -14% 0 -14%);
+  }
+}
+
+:host(.pop[data-framing='lower']) {
+  --h: 176%;
+  --t: -44%;
+}
+
+:host(.pop[data-framing='object']) {
+  --h: 118%;
+  --t: -26%;
+}

@@ -1,0 +1,271 @@
+// ---------- hero: three figures stand in front of a planted band ----------
+.hero {
+  position: relative;
+  height: calc(100dvh - var(--header));
+  min-height: 36rem;
+  max-height: 60rem;
+  overflow: hidden;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+
+  .band {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 66%;
+    object-fit: cover;
+  }
+
+  a {
+    --size: 158%;
+    position: absolute;
+    top: 7%;
+    left: calc(46% + var(--i) * 18.5%);
+    height: var(--size);
+    aspect-ratio: 800 / 1400;
+    translate: -50% 0;
+    clip-path: inset(0 22% 41.2% 22%);
+    animation: step-in 1.2s calc(1s + var(--i) * 0.12s) var(--ease) backwards;
+
+    &:nth-of-type(2) {
+      --size: 172%;
+      top: 1%;
+      z-index: 1;
+    }
+
+    img {
+      height: 100%;
+      max-width: none;
+      transition: translate 0.8s var(--ease);
+    }
+
+    &:hover img {
+      translate: 0 -1%;
+    }
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: -50% 5rem;
+  }
+}
+
+.words {
+  position: absolute;
+  top: 5%;
+  left: var(--gutter);
+  z-index: 2;
+  pointer-events: none;
+
+  h1 {
+    margin-block: 0.75rem 1.75rem;
+    font-size: clamp(2.6rem, 5.5vw, 6rem);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    line-height: 1.02;
+  }
+
+  .btn {
+    pointer-events: auto;
+
+    &:hover {
+      background: var(--paper);
+    }
+  }
+}
+
+.season {
+  font-weight: 300;
+  letter-spacing: 0.6em;
+  text-transform: uppercase;
+}
+
+// ---------- statement ----------
+.statement {
+  display: grid;
+  gap: 1.75rem;
+  justify-items: start;
+
+  p {
+    max-width: 24em;
+    font-size: clamp(1.45rem, 1rem + 2.2vw, 2.9rem);
+    font-weight: 300;
+    line-height: 1.32;
+  }
+}
+
+.stagger {
+  grid-template-columns: 1fr 1fr;
+
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(4, 1fr);
+
+    > :nth-child(even) {
+      margin-top: 4rem;
+    }
+  }
+}
+
+// ---------- fabrics ----------
+.fabrics {
+  ul {
+    display: flex;
+    height: clamp(16rem, 34vw, 30rem);
+  }
+
+  li {
+    flex: 1;
+    min-width: 0;
+    transition: flex 0.8s var(--ease);
+  }
+
+  a {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    padding: 0.6rem 1rem;
+    background: var(--paper);
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    li:hover {
+      flex: 2.1;
+    }
+  }
+
+  @media (width < 48rem) {
+    ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      height: auto;
+    }
+
+    li {
+      aspect-ratio: 1 / 1.25;
+    }
+
+    span {
+      padding: 0.35rem 0.6rem;
+      font-size: 0.8rem;
+    }
+  }
+}
+
+// ---------- collections ----------
+.collections {
+  display: grid;
+  gap: clamp(5rem, 9vw, 9rem);
+  padding-top: clamp(4rem, 9vw, 9rem);
+}
+
+.collection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 7vw, 8rem);
+  text-decoration: none;
+
+  &:nth-of-type(even) an-look {
+    order: 1;
+  }
+
+  an-look {
+    aspect-ratio: 1 / 0.92;
+    margin-inline: clamp(0rem, 4vw, 5rem);
+  }
+
+  div {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 30rem;
+  }
+
+  @media (width < 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 4rem;
+
+    &:nth-of-type(even) an-look {
+      order: 0;
+    }
+  }
+}
+
+// ---------- stories ----------
+.stories {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 2.5rem clamp(1rem, 2vw, 2rem);
+
+  a {
+    text-decoration: none;
+
+    &:hover h3 {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  img {
+    width: 100%;
+    height: clamp(14rem, 27vw, 26rem);
+    object-fit: cover;
+  }
+
+  h3 {
+    margin-top: 1rem;
+  }
+
+  @media (width < 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 48rem) {
+  .scene {
+    a {
+      --size: 118%;
+      top: 32%;
+      left: calc(16% + var(--i) * 34%);
+
+      &:nth-of-type(2) {
+        --size: 128%;
+        top: 27%;
+      }
+    }
+
+    .band {
+      height: 50%;
+    }
+  }
+
+  .season {
+    font-size: 0.8rem;
+    letter-spacing: 0.4em;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "built-theme", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/HENG/Dev/aterlier-nord-store/tools/serve.mjs", "4300"], "port": 4300 }
+  ]
+}

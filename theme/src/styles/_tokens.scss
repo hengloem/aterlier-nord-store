@@ -1,0 +1,49 @@
+// Design tokens. Change these and the whole theme follows.
+// light-dark() picks the first value on light and the second on dark.
+
+:root {
+  color-scheme: light dark;
+
+  // Colour
+  --paper: light-dark(#f1f1f0, #1a1a19);
+  --panel: light-dark(#ffffff, #242423);
+  --well: light-dark(#e5e4e0, #2c2c2a);
+  --ink: light-dark(#1b1b1b, #efefed);
+  --soft: light-dark(#5e5e5b, #aeaea9);
+  --line: light-dark(#cfcfcc, #40403d);
+  --rust: light-dark(#9c3d22, #e79470);
+  --moss: light-dark(#4f5b3a, #a9b78b);
+  --shadow: light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 50%));
+
+  // Type
+  --sans: 'Lato', 'Helvetica Neue', Arial, sans-serif;
+  --label: 0.72rem;
+  --small: 0.875rem;
+  --body: 1rem;
+  --lead: clamp(1.1rem, 0.98rem + 0.5vw, 1.35rem);
+  --title-s: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --title-m: clamp(1.7rem, 1.3rem + 1.7vw, 2.75rem);
+  --title-l: clamp(2.3rem, 1.4rem + 4vw, 5rem);
+  --track: 0.1em;
+
+  // Space
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --section: clamp(4rem, 9vw, 9rem);
+  --header: 5rem;
+
+  // Motion
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-panel: cubic-bezier(0.7, 0, 0.2, 1);
+
+  @media (width < 48rem) {
+    --header: 4.25rem;
+  }
+}
+
+:root[data-scheme='light'] {
+  color-scheme: light;
+}
+
+:root[data-scheme='dark'] {
+  color-scheme: dark;
+}

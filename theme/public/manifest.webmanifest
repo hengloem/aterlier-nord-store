@@ -1,0 +1,15 @@
+{
+  "name": "Atelier Nord",
+  "short_name": "Atelier Nord",
+  "start_url": ".",
+  "display": "browser",
+  "background_color": "#f1f1f0",
+  "theme_color": "#f1f1f0",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

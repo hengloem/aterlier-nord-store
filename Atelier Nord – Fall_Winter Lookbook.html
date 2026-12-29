@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier Nord – Fall / Winter 2026</title>
+<style>
+:root{--bg:#f1f1f0;--ink:#1b1b1b;--mute:#8a8a88;--line:#cfcfcc;--panel:#fff;--btn:#1b1b1b;--btnink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a19;--ink:#efefed;--mute:#9a9a96;--line:#3a3a38;--panel:#222221;--btn:#efefed;--btnink:#1a1a19}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Lato","Helvetica Neue",Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#loader{position:fixed;inset:0;background:var(--panel);display:grid;place-items:center;z-index:50;transition:opacity .6s .2s,visibility .8s}
+#loader.done{opacity:0;visibility:hidden}
+#loader b{font-size:22px;letter-spacing:.08em;display:block;padding-bottom:10px;position:relative}
+#loader b::after{content:"";position:absolute;left:0;bottom:0;height:2px;background:var(--ink);width:0;animation:ld 1.2s forwards}
+@keyframes ld{to{width:100%}}
+header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:28px 5vw;z-index:5}
+.logo{font-weight:900;letter-spacing:.1em;font-size:20px}
+.nav{display:flex;gap:26px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.1em}
+.badge{background:var(--ink);color:var(--bg);border-radius:9px;padding:1px 7px;font-size:10px;margin-left:8px}
+.title{position:absolute;top:84px;left:0;right:0;text-align:center;font-weight:300;letter-spacing:.9em;font-size:13px;padding-left:.9em}
+.title strong{display:block;font-size:22px;font-weight:400;margin-top:4px;letter-spacing:.9em}
+.intro{position:absolute;left:5vw;top:42%;transform:translateY(-50%);width:min(240px,24vw);z-index:4}
+.intro h1{font-size:22px;font-weight:400;letter-spacing:.12em;line-height:1.3;margin:0 0 14px}
+.intro p{font-size:11px;line-height:1.7;color:var(--mute);margin:0 0 22px}
+.ghost{border:1px solid var(--line);padding:11px 20px;font-size:10px;font-weight:700;letter-spacing:.1em}
+.ghost:hover{border-color:var(--ink)}
+#stage{position:absolute;left:0;right:0;top:150px;bottom:110px;perspective:1200px;cursor:grab;touch-action:pan-y}
+.card{position:absolute;top:50%;left:50%;width:210px;height:230px;margin:-95px 0 0 -105px;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;
+background:var(--c);box-shadow:0 14px 26px rgba(0,0,0,.18);border:0;padding:0}
+.card .leaf{position:absolute;inset:0;overflow:hidden}
+.card .leaf i{position:absolute;border-radius:50% 0;background:rgba(255,255,255,.22);transform:rotate(var(--r))}
+.card .fig{position:absolute;left:50%;bottom:0;width:110px;height:300px;margin-left:-55px;transition:transform .15s linear;pointer-events:none}
+.fig .h{position:absolute;top:0;left:34px;width:42px;height:50px;border-radius:50%;background:var(--skin)}
+.fig .b{position:absolute;top:46px;left:12px;width:86px;height:260px;border-radius:30px 30px 0 0;background:var(--g)}
+.fig .l{position:absolute;top:150px;left:20px;width:70px;height:150px;background:var(--l,var(--g))}
+.card.far{opacity:.28}
+.card.hide{opacity:0;pointer-events:none}
+.card .name{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-size:10px;letter-spacing:.14em;opacity:0;transition:opacity .4s}
+.card.on .name{opacity:1}
+footer{position:absolute;left:5vw;right:5vw;bottom:34px;display:flex;align-items:center;gap:5vw;font-size:10px;font-weight:700;letter-spacing:.1em}
+.bar{flex:1;height:1px;background:var(--line);position:relative}
+.bar i{position:absolute;left:0;top:-1px;height:2px;background:var(--ink);transition:width .6s}
+.arrows{display:flex;gap:18px}.arrows button{width:46px;height:20px;position:relative}
+.arrows button::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--ink)}
+.arrows button::after{content:"";position:absolute;top:50%;width:7px;height:7px;border:solid var(--ink);border-width:1px 0 0 1px;margin-top:-4px}
+.arrows .p::after{left:1px;transform:rotate(-45deg)}.arrows .n::after{right:1px;transform:rotate(135deg)}
+#detail{position:fixed;inset:0;display:flex;z-index:20;background:var(--bg);transform:translateX(100%);transition:transform .8s cubic-bezier(.7,0,.2,1);visibility:hidden}
+#detail.open{transform:none;visibility:visible}
+.photo{flex:0 0 42%;position:relative;overflow:hidden;background:var(--c)}
+.photo .fig{left:50%;width:220px;height:600px;margin-left:-110px;bottom:0;transform:scale(1.5);transform-origin:50% 100%}
+.info{flex:1;padding:110px 7vw 40px;overflow:auto;max-width:640px}
+.back{font-size:10px;font-weight:700;letter-spacing:.1em;margin-bottom:26px}
+.info h2{font-size:20px;line-height:1.35;letter-spacing:.04em;margin:0 0 10px}
+.price{font-size:16px;margin-bottom:22px}
+.lbl{font-size:11px;color:var(--mute);margin:16px 0 10px}
+.sw,.sz{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 4px transparent}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--ink)}
+.sz button{min-width:34px;height:34px;border-radius:17px;border:1px solid var(--line);font-size:10px;font-weight:700}
+.sz button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.desc{font-size:12px;line-height:1.7;color:var(--mute);margin:6px 0 24px;max-width:420px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.cta .solid{background:var(--btn);color:var(--btnink);padding:14px 26px;font-size:10px;font-weight:700;letter-spacing:.1em}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:10px 18px;font-size:12px;opacity:0;transition:.4s;z-index:60}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:720px){
+.intro{top:auto;bottom:130px;transform:none;width:60%}.title{letter-spacing:.5em}.title strong{letter-spacing:.5em}.nav span:first-child{display:none}
+#stage{top:130px;bottom:200px}.card{width:170px;height:190px;margin:-80px 0 0 -85px}
+#detail{flex-direction:column}.photo{flex:0 0 38%}.info{padding:24px 6vw}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="loader"><b>ATELIER NORD</b></div>
+
+<header>
+  <div class="logo">ATELIER NORD</div>
+  <div class="nav"><span>CART<span class="badge" id="cartN">0</span></span><button aria-label="Search">&#9906;</button><button aria-label="Menu">&#8801;</button></div>
+</header>
+<div class="title">FALL / WINTER<strong>2 0 2 6</strong></div>
+
+<section class="intro">
+  <h1>New Season<br>New Looks</h1>
+  <p>Layered knits, brushed wool and botanical prints. Drag the cards or use the arrows to browse the collection.</p>
+  <button class="ghost" id="shop">SHOP THE COLLECTION</button>
+</section>
+
+<div id="stage" aria-roledescription="carousel" aria-label="Collection"></div>
+
+<footer>
+  <button id="share">SHARE PAGE</button>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="arrows"><button class="p" aria-label="Previous look"></button><button class="n" aria-label="Next look"></button></div>
+</footer>
+
+<section id="detail" aria-label="Product detail">
+  <div class="photo" id="photo"></div>
+  <div class="info">
+    <button class="back" id="back">&larr; BACK TO MODELS</button>
+    <h2 id="dName"></h2>
+    <div class="price" id="dPrice"></div>
+    <div class="lbl">Colour</div><div class="sw" id="dSw"></div>
+    <div class="lbl">Choose size</div><div class="sz" id="dSz"></div>
+    <p class="desc" id="dDesc"></p>
+    <div class="cta"><button class="solid" id="add">ADD TO CART</button><button class="ghost" id="more">SHOP THE LOOK</button></div>
+  </div>
+</section>
+<div id="toast" role="status"></div>
+
+<script>
+const P=[
+ {n:"Wool blend coat",t:"Longline coat in a brushed wool blend",p:"129.99",c:"#d9cdb8",g:"#a3171b",s:"#6b4330",d:"Relaxed fit, hip length. Notch lapel, two welt pockets, fully lined.",col:["#a3171b","#2c3a5c","#c9a26a"]},
+ {n:"Leather-look dress",t:"Shift dress with short sleeves",p:"79.99",c:"#b9a09a",g:"#8a4a2c",s:"#e6c9a0",d:"Faux-leather shift dress with a hidden back zip. Sits just above the knee.",col:["#8a4a2c","#1f1f1f","#5a3a2a"]},
+ {n:"Fine knit turtleneck",t:"Short-sleeve turtleneck in a fine knit",p:"39.99",c:"#bfc6a4",g:"#c98f55",s:"#efd2b3",d:"Soft rib-knit with a slim fit. Pairs with high-waisted trousers.",col:["#c98f55","#e8e0d0","#2c3a5c"],l:"#20232f"},
+ {n:"Camel wool jacket",t:"Boxy jacket with a wool texture",p:"109.99",c:"#e0b36a",g:"#c9985a",s:"#4a2f22",d:"Single-breasted jacket with a boxy cut and patch pockets.",col:["#c9985a","#6b6b66","#1f1f1f"],l:"#3a3a3a"},
+ {n:"Rib-structure knit dress",t:"In wool blend: dress with ribbed structure",p:"49.99",c:"#7c9a85",g:"#9c3d22",s:"#b57a55",d:"Mock-neck dress in a wool blend with a ribbed structure. Knee length.",col:["#9c3d22","#2c3a5c","#c9a26a"]}
+];
+const SZ=["S","M","L","XL","XXL","XXXL"];
+const $=s=>document.querySelector(s),stage=$("#stage");
+let cur=0,cart=0,sel=null,col=0,size=1;
+
+stage.innerHTML=P.map((x,i)=>{
+  const leaves=[...Array(6)].map((_,k)=>`<i style="left:${(k*37+10)%80}%;top:${(k*29+5)%70}%;width:${50+k*12}px;height:${30+k*9}px;--r:${k*47}deg"></i>`).join("");
+  return `<button class="card" data-i="${i}" style="--c:${x.c};--g:${x.g};--skin:${x.s};--l:${x.l||x.g}" aria-label="${x.n}">
+   <div class="leaf">${leaves}</div>
+   <div class="fig"><div class="h"></div><div class="b"></div>${x.l?'<div class="l"></div>':''}</div>
+   <span class="name">${x.n.toUpperCase()}</span></button>`}).join("");
+const cards=[...stage.children];
+
+function layout(){
+  const gap=Math.min(300,innerWidth*0.27);
+  cards.forEach((c,i)=>{
+    const o=i-cur,a=Math.abs(o);
+    c.style.transform=`translate3d(${o*gap+(o>0?40:0)}px,${a?18:-6}px,${a?-120*a:0}px) scale(${a?1:1.2})`;
+    c.style.zIndex=10-a;
+    c.classList.toggle("on",!a);
+    c.classList.toggle("far",a===1);
+    c.classList.toggle("hide",a>1);
+    c.setAttribute("aria-current",!a);
+  });
+  $("#prog").style.width=((cur+1)/P.length*100)+"%";
+}
+const go=d=>{cur=Math.max(0,Math.min(P.length-1,cur+d));layout()};
+$(".p").onclick=()=>go(-1);$(".n").onclick=()=>go(1);
+addEventListener("keydown",e=>{
+  if($("#detail").classList.contains("open")){if(e.key==="Escape")close();return}
+  if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+
+/* drag + parallax */
+let sx=null,moved=false;
+stage.addEventListener("pointerdown",e=>{sx=e.clientX;moved=false});
+addEventListener("pointerup",e=>{if(sx===null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>50){moved=true;go(d<0?1:-1)}});
+stage.addEventListener("pointermove",e=>{
+  const dx=(e.clientX/innerWidth-.5),dy=(e.clientY/innerHeight-.5);
+  cards.forEach((c,i)=>{const k=1+(i-cur)*.3;c.querySelector(".fig").style.transform=`translate(${-dx*28*k}px,${-dy*10}px)`;
+    c.querySelector(".leaf").style.transform=`translate(${dx*14}px,${dy*8}px) scale(1.08)`})});
+cards.forEach(c=>c.addEventListener("click",()=>{
+  const i=+c.dataset.i;if(moved){moved=false;return}
+  i===cur?open(i):(cur=i,layout())}));
+$("#shop").onclick=()=>open(cur);
+
+/* detail */
+function open(i){
+  const x=P[i];sel=x;col=0;size=1;
+  $("#photo").style.cssText=`--c:${x.c};--g:${x.g};--skin:${x.s};--l:${x.l||x.g}`;
+  $("#photo").innerHTML=`<div class="fig"><div class="h"></div><div class="b"></div>${x.l?'<div class="l"></div>':''}</div>`;
+  $("#dName").innerHTML=x.t.replace(": ",":<br>");
+  $("#dPrice").textContent=x.p+" €";
+  $("#dDesc").textContent=x.d;
+  paint();$("#detail").classList.add("open");$("#back").focus();
+}
+function paint(){
+  $("#dSw").innerHTML=sel.col.map((c,i)=>`<button style="--c:${c}" aria-label="Colour ${i+1}" aria-pressed="${i===col}" data-c="${i}"></button>`).join("");
+  $("#dSz").innerHTML=SZ.map((s,i)=>`<button aria-pressed="${i===size}" data-s="${i}">${s}</button>`).join("");
+}
+$("#dSw").onclick=e=>{const b=e.target.closest("button");if(b){col=+b.dataset.c;$("#photo .b").style.background=sel.col[col];paint()}};
+$("#dSz").onclick=e=>{const b=e.target.closest("button");if(b){size=+b.dataset.s;paint()}};
+function close(){$("#detail").classList.remove("open")}
+$("#back").onclick=close;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)}
+$("#add").onclick=()=>{cart++;$("#cartN").textContent=cart;toast(`Added: ${sel.n}, size ${SZ[size]}`)};
+$("#more").onclick=()=>{close();go(1)};
+$("#share").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast("Link copied")}catch(e){toast("Copy the address bar link to share")}};
+
+layout();
+setTimeout(()=>$("#loader").classList.add("done"),1500);
+</script>
+</body>
+</html>

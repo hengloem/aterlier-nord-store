@@ -1,0 +1,109 @@
+<section class="hero" aria-labelledby="hero-title">
+  <div class="words">
+    <p class="season">{{ season.name }} {{ season.year }}</p>
+    <h1 id="hero-title">Dressed for<br />first frost</h1>
+    <a class="btn" routerLink="/collections/first-frost">See the coats</a>
+  </div>
+  <div class="scene">
+    <img
+      class="band"
+      src="images/editorial/bracken.webp"
+      srcset="images/editorial/bracken-sm.webp 800w, images/editorial/bracken.webp 1600w"
+      sizes="100vw"
+      alt=""
+      fetchpriority="high"
+      width="1600"
+      height="1000"
+    />
+    @for (slug of cast; track slug) {
+      <a [routerLink]="['/product', slug]" [style.--i]="$index">
+        <img
+          [src]="'images/looks/' + slug + '-' + castColour[slug] + '.webp'"
+          [srcset]="
+            'images/looks/' +
+            slug +
+            '-' +
+            castColour[slug] +
+            '-sm.webp 440w, images/looks/' +
+            slug +
+            '-' +
+            castColour[slug] +
+            '.webp 800w'
+          "
+          sizes="(width < 48rem) 70vw, 40vw"
+          [alt]="slug.split('-').join(' ')"
+          width="800"
+          height="1400"
+        />
+      </a>
+    }
+  </div>
+</section>
+
+<section class="statement wrap section">
+  <p anReveal>
+    We make few things, slowly, for the half of the year when clothes have work to do. Wool that
+    warms, corduroy that softens, prints drawn from real leaves.
+  </p>
+  <a class="link" routerLink="/about" anReveal="1">How we work</a>
+</section>
+
+<section class="wrap" aria-labelledby="new-title">
+  <div class="section-head">
+    <h2 id="new-title" class="title-m">Just arrived</h2>
+    <a class="link" routerLink="/shop" [queryParams]="{ sort: 'newest' }">Everything new</a>
+  </div>
+  <div class="product-grid stagger">
+    @for (p of arrivals; track p.slug; let i = $index) {
+      <an-product-card [product]="p" [morph]="true" [anReveal]="i" />
+    }
+  </div>
+</section>
+
+<section class="fabrics section" aria-labelledby="fabric-title">
+  <div class="wrap section-head">
+    <h2 id="fabric-title" class="title-m">Start with the cloth</h2>
+    <p class="soft">Pick a surface and see everything made from it.</p>
+  </div>
+  <ul>
+    @for (f of fabrics; track f.name) {
+      <li>
+        <a routerLink="/shop" [queryParams]="{ q: f.q }">
+          <img [src]="f.src" alt="" loading="lazy" width="700" height="700" />
+          <span>{{ f.name }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="wrap collections" aria-labelledby="col-title">
+  <h2 id="col-title" class="visually-hidden">Collections</h2>
+  @for (c of collections; track c.slug) {
+    <a class="collection" [routerLink]="['/collections', c.slug]" anReveal>
+      <an-look [product]="c.product" [pop]="true" sizes="(width < 48rem) 90vw, 45vw" />
+      <div>
+        <h3 class="title-l">{{ c.name }}</h3>
+        <p class="lead">{{ c.line }}</p>
+        <p class="soft">{{ c.text }}</p>
+        <span class="link">See the collection</span>
+      </div>
+    </a>
+  }
+</section>
+
+<section class="wrap section" aria-labelledby="journal-title">
+  <div class="section-head">
+    <h2 id="journal-title" class="title-m">From the journal</h2>
+    <a class="link" routerLink="/journal">All stories</a>
+  </div>
+  <div class="stories">
+    @for (a of articles; track a.slug; let i = $index) {
+      <a [routerLink]="['/journal', a.slug]" [anReveal]="i">
+        <img [src]="a.cover" [alt]="a.coverAlt" loading="lazy" width="1600" height="1200" />
+        <h3 class="title-s">{{ a.title }}</h3>
+        <p class="soft">{{ a.date | date: 'd MMMM' }}, {{ a.minutes }} minute read</p>
+      </a>
+    }
+  </div>
+</section>

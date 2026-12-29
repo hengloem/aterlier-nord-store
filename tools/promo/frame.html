@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Shows real pages of the theme for screenshots.
+     ?pages=/shop,/cart&w=390&h=844&gap=60&scheme=dark&scroll=0,300 -->
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; overflow: hidden; background: #d9d6cf; }
+  iframe { flex: none; border: 0; background: #f1f1f0; }
+  .many iframe { box-shadow: 0 2rem 4rem -1rem #0004; }
+</style>
+<script>
+  const q = new URLSearchParams(location.search);
+  const pages = q.get('pages').split(',');
+  const scroll = (q.get('scroll') ?? '').split(',').map(Number);
+  localStorage.clear();
+  localStorage.setItem('atelier-nord.scheme', JSON.stringify(q.get('scheme') ?? 'light'));
+  if (!q.has('empty'))
+    localStorage.setItem('atelier-nord.cart', JSON.stringify([{ slug: 'wool-blend-coat', colour: 'lingon', size: '38', qty: 1 }, { slug: 'checked-wool-scarf', colour: 'camel', size: 'One size', qty: 1 }, { slug: 'ribbed-beanie', colour: 'moss', size: 'One size', qty: 1 }]));
+  addEventListener('DOMContentLoaded', () => {
+    document.body.classList.toggle('many', pages.length > 1);
+    document.body.style.gap = `${q.get('gap') ?? 0}px`;
+    pages.forEach((p, i) => {
+      const f = document.createElement('iframe');
+      f.width = q.get('w');
+      f.height = q.get('h');
+      f.src = p;
+      f.onload = () => {
+        const d = f.contentDocument;
+        const s = d.createElement('style');
+        s.textContent = 'html{scrollbar-gutter:auto!important}::-webkit-scrollbar{display:none}.loader{display:none!important}';
+        d.head.appendChild(s);
+        setTimeout(() => f.contentWindow.scrollTo(0, scroll[i] || 0), 1500);
+      };
+      document.body.append(f);
+    });
+  });
+</script>
